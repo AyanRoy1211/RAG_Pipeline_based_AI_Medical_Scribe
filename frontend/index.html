@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PulmoScribe - AI Medical Scribe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="styles.css" rel="stylesheet">
+</head>
+<body class="bg-gradient-to-br from-amber-50 to-orange-100 dark:from-gray-900 dark:to-gray-800 min-h-screen transition-colors duration-300">
+
+    <!-- Theme Toggle -->
+    <button id="theme-toggle" class="fixed top-4 right-4 z-50 p-3 bg-white dark:bg-gray-800 rounded-full shadow-lg hover:shadow-xl transition-all duration-300">
+        <i class="fas fa-moon text-gray-600 dark:text-yellow-400 text-lg"></i>
+    </button>
+
+    <!-- Sidebar -->
+    <div id="sidebar" class="fixed left-0 top-0 h-full w-80 bg-white dark:bg-gray-800 shadow-2xl transform -translate-x-full lg:translate-x-0 transition-transform duration-300 z-40">
+        <div class="p-6">
+            <div class="flex items-center space-x-3 mb-8">
+                <div class="w-12 h-12 bg-gradient-to-r from-amber-500 to-orange-500 rounded-xl flex items-center justify-center">
+                    <i class="fas fa-lungs text-white text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent">PulmoScribe</h1>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">AI Medical Assistant</p>
+                </div>
+            </div>
+
+            <nav class="space-y-2">
+                <button onclick="showTab('qa')" class="nav-item active flex items-center space-x-3 w-full p-4 rounded-xl text-left hover:bg-amber-50 dark:hover:bg-gray-700 transition-colors">
+                    <i class="fas fa-comments text-amber-600"></i>
+                    <span>Medical Q&A</span>
+                </button>
+                <button onclick="showTab('prescription')" class="nav-item flex items-center space-x-3 w-full p-4 rounded-xl text-left hover:bg-amber-50 dark:hover:bg-gray-700 transition-colors">
+                    <i class="fas fa-prescription text-orange-600"></i>
+                    <span>Prescription Parser</span>
+                </button>
+                <button onclick="showTab('transcriber')" class="nav-item flex items-center space-x-3 w-full p-4 rounded-xl text-left hover:bg-amber-50 dark:hover:bg-gray-700 transition-colors">
+                    <i class="fas fa-microphone text-red-600"></i>
+                    <span>Consultation Transcriber</span>
+                </button>
+                <button onclick="showTab('interactions')" class="nav-item flex items-center space-x-3 w-full p-4 rounded-xl text-left hover:bg-amber-50 dark:hover:bg-gray-700 transition-colors">
+                    <i class="fas fa-pills text-purple-600"></i>
+                    <span>Drug Interactions</span>
+                </button>
+            </nav>
+
+            <div class="mt-8 p-4 bg-gradient-to-r from-amber-50 to-orange-50 dark:from-gray-700 dark:to-gray-600 rounded-xl">
+                <h3 class="font-semibold text-gray-800 dark:text-white mb-2">Features</h3>
+                <ul class="text-sm text-gray-600 dark:text-gray-300 space-y-1">
+                    <li>• AI-powered medical Q&A</li>
+                    <li>• Prescription OCR parsing</li>
+                    <li>• Audio transcription</li>
+                    <li>• Drug interaction analysis</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Menu Button -->
+    <button id="mobile-menu" class="lg:hidden fixed top-4 left-4 z-50 p-3 bg-white dark:bg-gray-800 rounded-full shadow-lg">
+        <i class="fas fa-bars text-gray-600 dark:text-gray-300"></i>
+    </button>
+
+    <!-- Main Content -->
+    <div class="lg:ml-80 min-h-screen">
+        <!-- Header -->
+        <header class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 id="page-title" class="text-3xl font-bold text-gray-800 dark:text-white">Medical Q&A</h2>
+                    <p class="text-gray-600 dark:text-gray-400 mt-1">Ask intelligent medical questions powered by AI</p>
+                </div>
+                <div class="hidden lg:block">
+                    <div class="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>HIPAA Compliant</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <main class="p-6">
+            <!-- Medical Q&A Tab -->
+            <div id="qa-tab" class="tab-content">
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8">
+                    <div class="mb-6">
+                        <label class="block text-lg font-semibold text-gray-800 dark:text-white mb-4">Ask a Medical Question</label>
+                        <div class="flex space-x-4 mb-4">
+                            <div class="flex-1">
+                                <input type="file" id="pdf-upload" accept=".pdf" class="hidden">
+                                <label for="pdf-upload" class="inline-flex items-center px-4 py-2 bg-amber-100 dark:bg-amber-900 text-amber-800 dark:text-amber-200 rounded-lg cursor-pointer hover:bg-amber-200 dark:hover:bg-amber-800 transition-colors">
+                                    <i class="fas fa-file-pdf mr-2"></i>
+                                    Upload Medical Report
+                                </label>
+                                <span id="pdf-status" class="ml-3 text-sm text-gray-600 dark:text-gray-400"></span>
+                            </div>
+                            <button onclick="clearHistory('qa')" class="px-4 py-2 bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 rounded-lg hover:bg-red-200 dark:hover:bg-red-800 transition-colors">
+                                <i class="fas fa-trash mr-2"></i>
+                                Clear History
+                            </button>
+                        </div>
+                        <div class="relative">
+                            <textarea id="question-input" placeholder="e.g., What are the symptoms of pneumonia?" class="w-full p-4 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white resize-none" rows="3"></textarea>
+                        </div>
+                        <button onclick="askQuestion()" class="mt-4 px-8 py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl hover:from-amber-600 hover:to-orange-600 transition-all duration-300 transform hover:scale-105 shadow-lg">
+                            <i class="fas fa-search mr-2"></i>
+                            Ask AI Assistant
+                        </button>
+                    </div>
+
+                    <div id="qa-results" class="space-y-4"></div>
+                </div>
+            </div>
+
+            <!-- Prescription Parser Tab -->
+            <div id="prescription-tab" class="tab-content hidden">
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8">
+                    <div class="mb-6">
+                        <label class="block text-lg font-semibold text-gray-800 dark:text-white mb-4">Upload Prescription Image</label>
+                        <div class="flex space-x-4 mb-4">
+                            <div class="flex-1">
+                                <input type="file" id="prescription-upload" accept="image/*" class="hidden">
+                                <label for="prescription-upload" class="inline-flex items-center px-6 py-4 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl cursor-pointer hover:border-amber-500 dark:hover:border-amber-400 transition-colors w-full">
+                                    <i class="fas fa-camera text-3xl text-gray-400 mr-4"></i>
+                                    <div>
+                                        <p class="text-lg font-medium text-gray-700 dark:text-gray-300">Click to upload prescription</p>
+                                        <p class="text-sm text-gray-500 dark:text-gray-400">PNG, JPG up to 10MB</p>
+                                    </div>
+                                </label>
+                            </div>
+                            <button onclick="clearResults('prescription')" class="px-4 py-2 bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 rounded-lg hover:bg-red-200 dark:hover:bg-red-800 transition-colors self-start">
+                                <i class="fas fa-trash mr-2"></i>
+                                Clear Results
+                            </button>
+                        </div>
+                        <button onclick="parsePrescription()" id="parse-btn" class="px-8 py-3 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-xl hover:from-orange-600 hover:to-red-600 transition-all duration-300 transform hover:scale-105 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed">
+                            <i class="fas fa-magic mr-2"></i>
+                            Parse with AI
+                        </button>
+                    </div>
+
+                    <div id="prescription-results" class="space-y-4"></div>
+                </div>
+            </div>
+
+            <!-- Consultation Transcriber Tab -->
+            <div id="transcriber-tab" class="tab-content hidden">
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8">
+                    <div class="mb-6">
+                        <label class="block text-lg font-semibold text-gray-800 dark:text-white mb-4">Upload Consultation Audio</label>
+                        <div class="flex space-x-4 mb-4">
+                            <div class="flex-1">
+                                <input type="file" id="audio-upload" accept="audio/*" class="hidden">
+                                <label for="audio-upload" class="inline-flex items-center px-6 py-4 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl cursor-pointer hover:border-red-500 dark:hover:border-red-400 transition-colors w-full">
+                                    <i class="fas fa-microphone text-3xl text-gray-400 mr-4"></i>
+                                    <div>
+                                        <p class="text-lg font-medium text-gray-700 dark:text-gray-300">Click to upload audio</p>
+                                        <p class="text-sm text-gray-500 dark:text-gray-400">MP3, WAV, M4A up to 50MB</p>
+                                    </div>
+                                </label>
+                            </div>
+                            <button onclick="clearResults('transcriber')" class="px-4 py-2 bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 rounded-lg hover:bg-red-200 dark:hover:bg-red-800 transition-colors self-start">
+                                <i class="fas fa-trash mr-2"></i>
+                                Clear All
+                            </button>
+                        </div>
+                        <button onclick="transcribeAudio()" id="transcribe-btn" class="px-8 py-3 bg-gradient-to-r from-red-500 to-pink-500 text-white rounded-xl hover:from-red-600 hover:to-pink-600 transition-all duration-300 transform hover:scale-105 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed">
+                            <i class="fas fa-play mr-2"></i>
+                            Transcribe & Generate SOAP
+                        </button>
+                    </div>
+
+                    <div id="transcriber-results" class="space-y-4"></div>
+                </div>
+            </div>
+
+            <!-- Drug Interactions Tab -->
+            <div id="interactions-tab" class="tab-content hidden">
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8">
+                    <div class="mb-6">
+                        <label class="block text-lg font-semibold text-gray-800 dark:text-white mb-4">Check Drug Interactions</label>
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+                            <div class="lg:col-span-2">
+                                <textarea id="drugs-input" placeholder="Enter medications (one per line)&#10;e.g.,&#10;Aspirin&#10;Metformin&#10;Lisinopril" class="w-full p-4 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white resize-none" rows="6"></textarea>
+                            </div>
+                            <div class="space-y-2">
+                                <button onclick="clearResults('interactions')" class="w-full px-4 py-2 bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 rounded-lg hover:bg-red-200 dark:hover:bg-red-800 transition-colors">
+                                    <i class="fas fa-trash mr-2"></i>
+                                    Clear
+                                </button>
+                                <button onclick="addCommonDrugs()" class="w-full px-4 py-2 bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 rounded-lg hover:bg-purple-200 dark:hover:bg-purple-800 transition-colors">
+                                    <i class="fas fa-plus mr-2"></i>
+                                    Add Common Drugs
+                                </button>
+                            </div>
+                        </div>
+                        <button onclick="checkInteractions()" id="check-btn" class="px-8 py-3 bg-gradient-to-r from-purple-500 to-indigo-500 text-white rounded-xl hover:from-purple-600 hover:to-indigo-600 transition-all duration-300 transform hover:scale-105 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed">
+                            <i class="fas fa-search mr-2"></i>
+                            Check Interactions
+                        </button>
+                    </div>
+
+                    <div id="interactions-results" class="space-y-4"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Loading Modal -->
+    <div id="loading-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 max-w-md w-full mx-4">
+            <div class="text-center">
+                <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-amber-500 mx-auto mb-4"></div>
+                <h3 class="text-lg font-semibold text-gray-800 dark:text-white mb-2" id="loading-title">Processing...</h3>
+                <p class="text-gray-600 dark:text-gray-400" id="loading-message">Please wait while we process your request.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

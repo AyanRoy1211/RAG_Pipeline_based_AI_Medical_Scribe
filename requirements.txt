@@ -1,0 +1,11 @@
+groq
+google-genai
+chromadb
+streamlit
+python-dotenv
+Pillow
+pypdf
+sentence-transformers
+openai
+flask
+flask-cors

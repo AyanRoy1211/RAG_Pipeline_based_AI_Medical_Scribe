@@ -1,0 +1,30 @@
+{
+  "name": "pulmoscribe-frontend",
+  "version": "1.0.0",
+  "description": "Modern web interface for PulmoScribe AI Medical Scribe",
+  "main": "index.html",
+  "scripts": {
+    "serve": "npx serve . -p 8000",
+    "dev": "npx live-server --port=8000 --open=index.html",
+    "build": "echo 'No build step required for static site'",
+    "lint": "echo 'No linting configured'"
+  },
+  "keywords": [
+    "medical",
+    "ai",
+    "healthcare",
+    "web-interface",
+    "tailwindcss"
+  ],
+  "author": "PulmoScribe Team",
+  "license": "MIT",
+  "devDependencies": {
+    "serve": "^14.2.1",
+    "live-server": "^1.2.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "."
+  },
+  "homepage": "."
+}

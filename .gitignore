@@ -1,0 +1,8 @@
+.env
+chroma_store/
+uploaded_docs/
+audio_uploads/
+models/
+__pycache__/
+*.pyc
+.DS_Store
